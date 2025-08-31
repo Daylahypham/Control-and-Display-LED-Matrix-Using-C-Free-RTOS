@@ -1,0 +1,309 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2709
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 Menlo-Regular;}
+{\colortbl;\red255\green255\blue255;\red183\green111\blue179;\red24\green29\blue31;\red210\green220\blue220;
+\red110\green193\blue194;\red238\green138\blue18;\red22\green145\blue149;\red108\green121\blue122;}
+{\*\expandedcolortbl;;\cssrgb\c77255\c52549\c75294;\cssrgb\c12157\c15294\c16471;\cssrgb\c85490\c89020\c89020;
+\cssrgb\c49804\c79608\c80392;\cssrgb\c95294\c61176\c7059;\cssrgb\c4706\c63137\c65098;\cssrgb\c49804\c54902\c55294;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs24 \cf2 \cb3 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 #include\cf4 \strokec4  \cf5 \strokec5 <WiFi.h>\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #include\cf4 \strokec4  \cf5 \strokec5 <time.h>\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #include\cf4 \strokec4  \cf5 \strokec5 <MD_Parola.h>\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #include\cf4 \strokec4  \cf5 \strokec5 <MD_MAX72xx.h>\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #include\cf4 \strokec4  \cf5 \strokec5 <SPI.h>\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #include\cf4 \strokec4  \cf5 \strokec5 "SimpleDHT.h"\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #include\cf4 \strokec4  \cf5 \strokec5 "Font_Data.h"\cf4 \cb1 \strokec4 \
+\
+\cf2 \cb3 \strokec2 #define\cf4 \strokec4  \cf6 \strokec6 HARDWARE_TYPE\cf4 \strokec4  MD_MAX72XX::FC16_HW\cb1 \
+\cf2 \cb3 \strokec2 #define\cf4 \strokec4  \cf6 \strokec6 MAX_DEVICES\cf4 \strokec4  \cf5 \strokec5 4\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #define\cf4 \strokec4  \cf6 \strokec6 CLK_PIN\cf4 \strokec4  \cf5 \strokec5 18\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #define\cf4 \strokec4  \cf6 \strokec6 DATA_PIN\cf4 \strokec4  \cf5 \strokec5 19\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #define\cf4 \strokec4  \cf6 \strokec6 CS_PIN\cf4 \strokec4  \cf5 \strokec5 5\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #define\cf4 \strokec4  \cf6 \strokec6 SPEED_TIME\cf4 \strokec4  \cf5 \strokec5 75\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #define\cf4 \strokec4  \cf6 \strokec6 PAUSE_TIME\cf4 \strokec4  \cf5 \strokec5 0\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 #define\cf4 \strokec4  \cf6 \strokec6 MAX_MESG\cf4 \strokec4  \cf5 \strokec5 20\cf4 \cb1 \strokec4 \
+\
+\cb3 MD_Parola myDisplay = \cf6 \strokec6 MD_Parola\cf4 \strokec4 (HARDWARE_TYPE, DATA_PIN, CLK_PIN, CS_PIN, MAX_DEVICES);\cb1 \
+\cb3 String inputString = \cf5 \strokec5 ""\cf4 \strokec4 ;\cb1 \
+\cb3 boolean stringComplete = \cf5 \strokec5 false\cf4 \strokec4 ;\cb1 \
+\cb3 String commandString = \cf5 \strokec5 ""\cf4 \strokec4 ;\cb1 \
+\cb3 boolean isConnected = \cf5 \strokec5 false\cf4 \strokec4 ;\cb1 \
+\cb3 String text = \cf5 \strokec5 ""\cf4 \strokec4 ;\cb1 \
+\
+\cf7 \cb3 \strokec7 int\cf4 \strokec4  pinDHT11 = \cf5 \strokec5 23\cf4 \strokec4 ;\cb1 \
+\cb3 SimpleDHT11 \cf6 \strokec6 dht11\cf4 \strokec4 (pinDHT11);\cb1 \
+\
+\cb3 MD_Parola P = \cf6 \strokec6 MD_Parola\cf4 \strokec4 (HARDWARE_TYPE, DATA_PIN, CLK_PIN, CS_PIN, MAX_DEVICES);\cb1 \
+\
+\cf7 \cb3 \strokec7 const\cf4 \strokec4  \cf7 \strokec7 char\cf4 \strokec4 * ssid = \cf5 \strokec5 "T1"\cf4 \strokec4 ;\cb1 \
+\cf7 \cb3 \strokec7 const\cf4 \strokec4  \cf7 \strokec7 char\cf4 \strokec4 * password = \cf5 \strokec5 ""\cf4 \strokec4 ;\cb1 \
+\
+\cf7 \cb3 \strokec7 int\cf4 \strokec4  timezone = \cf5 \strokec5 7\cf4 \strokec4  * \cf5 \strokec5 3600\cf4 \strokec4 ;\cb1 \
+\cf7 \cb3 \strokec7 int\cf4 \strokec4  dst = \cf5 \strokec5 0\cf4 \strokec4 ;\cb1 \
+\cf7 \cb3 \strokec7 uint16_t\cf4 \strokec4  h, m;\cb1 \
+\cf7 \cb3 \strokec7 uint8_t\cf4 \strokec4  dow;\cb1 \
+\cf7 \cb3 \strokec7 int\cf4 \strokec4  day;\cb1 \
+\cf7 \cb3 \strokec7 uint8_t\cf4 \strokec4  month;\cb1 \
+\cb3 String year;\cb1 \
+\cf7 \cb3 \strokec7 char\cf4 \strokec4  \cf6 \strokec6 szTime\cf4 \strokec4 [\cf5 \strokec5 9\cf4 \strokec4 ];\cb1 \
+\cf7 \cb3 \strokec7 char\cf4 \strokec4  \cf6 \strokec6 szMesg\cf4 \strokec4 [MAX_MESG + \cf5 \strokec5 1\cf4 \strokec4 ] = \cf5 \strokec5 ""\cf4 \strokec4 ;\cb1 \
+\
+\cf7 \cb3 \strokec7 uint8_t\cf4 \strokec4  degC[] = \{\cf5 \strokec5 6\cf4 \strokec4 , \cf5 \strokec5 3\cf4 \strokec4 , \cf5 \strokec5 3\cf4 \strokec4 , \cf5 \strokec5 56\cf4 \strokec4 , \cf5 \strokec5 68\cf4 \strokec4 , \cf5 \strokec5 68\cf4 \strokec4 , \cf5 \strokec5 68\cf4 \strokec4 \};\cb1 \
+\
+\cf8 \cb3 \strokec8 /* H\'e0m chuy\uc0\u7875 n \u273 \u7893 i s\u7889  th\'e1ng th\'e0nh chu\u7895 i vi\u7871 t t\u7855 t ti\u7871 ng Anh. */\cf4 \cb1 \strokec4 \
+\cf7 \cb3 \strokec7 char\cf4 \strokec4  \cf7 \strokec7 *\cf6 \strokec6 mon2str\cf4 \strokec4 (\cf7 \strokec7 uint8_t\cf4 \strokec4  mon, \cf7 \strokec7 char\cf4 \strokec4  \cf7 \strokec7 *\cf4 \strokec4 psz, \cf7 \strokec7 uint8_t\cf4 \strokec4  len)\cb1 \
+\cb3 \{\cb1 \
+\cb3   \cf7 \strokec7 static\cf4 \strokec4  \cf7 \strokec7 const\cf4 \strokec4  \cf7 \strokec7 char\cf4 \strokec4  str[][\cf5 \strokec5 4\cf4 \strokec4 ] PROGMEM =\cb1 \
+\cb3   \{\cb1 \
+\cb3     \cf5 \strokec5 "Jan"\cf4 \strokec4 , \cf5 \strokec5 "Feb"\cf4 \strokec4 , \cf5 \strokec5 "Mar"\cf4 \strokec4 , \cf5 \strokec5 "Apr"\cf4 \strokec4 , \cf5 \strokec5 "May"\cf4 \strokec4 , \cf5 \strokec5 "Jun"\cf4 \strokec4 ,\cb1 \
+\cb3     \cf5 \strokec5 "Jul"\cf4 \strokec4 , \cf5 \strokec5 "Aug"\cf4 \strokec4 , \cf5 \strokec5 "Sep"\cf4 \strokec4 , \cf5 \strokec5 "Oct"\cf4 \strokec4 , \cf5 \strokec5 "Nov"\cf4 \strokec4 , \cf5 \strokec5 "Dec"\cf4 \cb1 \strokec4 \
+\cb3   \};\cb1 \
+\
+\cb3   *psz = '\cf5 \strokec5 \\0\cf4 \strokec4 ';\cb1 \
+\cb3   mon--;\cb1 \
+\cb3   \cf2 \strokec2 if\cf4 \strokec4  (mon < \cf5 \strokec5 12\cf4 \strokec4 )\cb1 \
+\cb3   \{\cb1 \
+\cb3     \cf6 \strokec6 strncpy_P\cf4 \strokec4 (psz, \cf6 \strokec6 str\cf4 \strokec4 [mon], len);\cb1 \
+\cb3     \cf6 \strokec6 psz\cf4 \strokec4 [len] = '\cf5 \strokec5 \\0\cf4 \strokec4 ';\cb1 \
+\cb3   \}\cb1 \
+\
+\cb3   \cf2 \strokec2 return\cf4 \strokec4 (psz);\cb1 \
+\cb3 \}\cb1 \
+\
+\cf8 \cb3 \strokec8 /* H\'e0m chuy\uc0\u7875 n \u273 \u7893 i s\u7889  th\u7913  th\'e0nh chu\u7895 i vi\u7871 t b\u7857 ng ti\u7871 ng Anh. */\cf4 \cb1 \strokec4 \
+\cf7 \cb3 \strokec7 char\cf4 \strokec4  \cf7 \strokec7 *\cf6 \strokec6 dow2str\cf4 \strokec4 (\cf7 \strokec7 uint8_t\cf4 \strokec4  code, \cf7 \strokec7 char\cf4 \strokec4  \cf7 \strokec7 *\cf4 \strokec4 psz, \cf7 \strokec7 uint8_t\cf4 \strokec4  len)\cb1 \
+\cb3 \{\cb1 \
+\cb3   \cf7 \strokec7 static\cf4 \strokec4  \cf7 \strokec7 const\cf4 \strokec4  \cf7 \strokec7 char\cf4 \strokec4  str[][\cf5 \strokec5 10\cf4 \strokec4 ] PROGMEM =\cb1 \
+\cb3   \{\cb1 \
+\cb3     \cf5 \strokec5 "Sunday"\cf4 \strokec4 , \cf5 \strokec5 "Monday"\cf4 \strokec4 , \cf5 \strokec5 "Tuesday"\cf4 \strokec4 , \cf5 \strokec5 "Wednesday"\cf4 \strokec4 ,\cb1 \
+\cb3     \cf5 \strokec5 "Thursday"\cf4 \strokec4 , \cf5 \strokec5 "Friday"\cf4 \strokec4 , \cf5 \strokec5 "Saturday"\cf4 \cb1 \strokec4 \
+\cb3   \};\cb1 \
+\
+\cb3   *psz = '\cf5 \strokec5 \\0\cf4 \strokec4 ';\cb1 \
+\cb3   code--;\cb1 \
+\cb3   \cf2 \strokec2 if\cf4 \strokec4  (code < \cf5 \strokec5 7\cf4 \strokec4 )\cb1 \
+\cb3   \{\cb1 \
+\cb3     \cf6 \strokec6 strncpy_P\cf4 \strokec4 (psz, \cf6 \strokec6 str\cf4 \strokec4 [code], len);\cb1 \
+\cb3     \cf6 \strokec6 psz\cf4 \strokec4 [len] = '\cf5 \strokec5 \\0\cf4 \strokec4 ';\cb1 \
+\cb3   \}\cb1 \
+\
+\cb3   \cf2 \strokec2 return\cf4 \strokec4 (psz);\cb1 \
+\cb3 \}\cb1 \
+\
+\cf8 \cb3 \strokec8 /* H\'e0m l\uc0\u7845 y th\u7901 i gian hi\u7879 n t\u7841 i v\'e0 \u273 \u7883 nh d\u7841 ng th\'e0nh chu\u7895 i. */\cf4 \cb1 \strokec4 \
+\cf7 \cb3 \strokec7 void\cf4 \strokec4  \cf6 \strokec6 getTime\cf4 \strokec4 (\cf7 \strokec7 char\cf4 \strokec4  \cf7 \strokec7 *\cf4 \strokec4 psz, \cf7 \strokec7 bool\cf4 \strokec4  f = \cf5 \strokec5 true\cf4 \strokec4 )\cb1 \
+\cb3 \{\cb1 \
+\cb3   \cf7 \strokec7 time_t\cf4 \strokec4  now = \cf6 \strokec6 time\cf4 \strokec4 (\cf5 \strokec5 nullptr\cf4 \strokec4 );\cb1 \
+\cb3   \cf7 \strokec7 struct\cf4 \strokec4  tm\cf7 \strokec7 *\cf4 \strokec4  \cf6 \strokec6 p_tm\cf4 \strokec4  = \cf6 \strokec6 localtime\cf4 \strokec4 (&now);\cb1 \
+\cb3   h = \cf6 \strokec6 p_tm\cf4 \strokec4 ->\cf6 \strokec6 tm_hour\cf4 \strokec4 ;\cb1 \
+\cb3   m = \cf6 \strokec6 p_tm\cf4 \strokec4 ->\cf6 \strokec6 tm_min\cf4 \strokec4 ;\cb1 \
+\cb3   \cf6 \strokec6 sprintf\cf4 \strokec4 (psz, \cf5 \strokec5 "%02d%02d"\cf4 \strokec4 , h, m);\cb1 \
+\cb3 \}\cb1 \
+\
+\cf8 \cb3 \strokec8 /* H\'e0m l\uc0\u7845 y ng\'e0y th\'e1ng n\u259 m hi\u7879 n t\u7841 i v\'e0 \u273 \u7883 nh d\u7841 ng th\'e0nh chu\u7895 i. */\cf4 \cb1 \strokec4 \
+\cf7 \cb3 \strokec7 void\cf4 \strokec4  \cf6 \strokec6 getDate\cf4 \strokec4 (\cf7 \strokec7 char\cf4 \strokec4  \cf7 \strokec7 *\cf4 \strokec4 psz)\cb1 \
+\cb3 \{\cb1 \
+\cb3   \cf7 \strokec7 char\cf4 \strokec4   \cf6 \strokec6 szBuf\cf4 \strokec4 [\cf5 \strokec5 10\cf4 \strokec4 ];\cb1 \
+\cb3   \cf7 \strokec7 time_t\cf4 \strokec4  now = \cf6 \strokec6 time\cf4 \strokec4 (\cf5 \strokec5 nullptr\cf4 \strokec4 );\cb1 \
+\cb3   \cf7 \strokec7 struct\cf4 \strokec4  tm\cf7 \strokec7 *\cf4 \strokec4  \cf6 \strokec6 p_tm\cf4 \strokec4  = \cf6 \strokec6 localtime\cf4 \strokec4 (&now);\cb1 \
+\cb3       dow = \cf6 \strokec6 p_tm\cf4 \strokec4 ->\cf6 \strokec6 tm_wday\cf4 \strokec4 +\cf5 \strokec5 1\cf4 \strokec4 ;\cb1 \
+\cb3       day = \cf6 \strokec6 p_tm\cf4 \strokec4 ->\cf6 \strokec6 tm_mday\cf4 \strokec4 ;\cb1 \
+\cb3       month = \cf6 \strokec6 p_tm\cf4 \strokec4 ->\cf6 \strokec6 tm_mon\cf4 \strokec4  + \cf5 \strokec5 1\cf4 \strokec4 ;\cb1 \
+\cb3   \cf6 \strokec6 sprintf\cf4 \strokec4 (psz, \cf5 \strokec5 "%d %s %04d"\cf4 \strokec4 , day, \cf6 \strokec6 mon2str\cf4 \strokec4 (month, szBuf, sizeof(szBuf)-\cf5 \strokec5 1\cf4 \strokec4 ), (\cf6 \strokec6 p_tm\cf4 \strokec4 ->\cf6 \strokec6 tm_year\cf4 \strokec4  + \cf5 \strokec5 1900\cf4 \strokec4 ));\cb1 \
+\cb3 \}\cb1 \
+\
+\cf8 \cb3 \strokec8 /* H\'e0m \uc0\u273 \u7885 c \u273 \u7897  \u7849 m t\u7915  c\u7843 m bi\u7871 n DHT11 v\'e0 \u273 \u7883 nh d\u7841 ng th\'e0nh chu\u7895 i. */\cf4 \cb1 \strokec4 \
+\cf7 \cb3 \strokec7 void\cf4 \strokec4  \cf6 \strokec6 getHumidit\cf4 \strokec4 (\cf7 \strokec7 char\cf4 \strokec4  \cf7 \strokec7 *\cf4 \strokec4 psz)\cb1 \
+\cb3 \{ \cb1 \
+\cb3   byte temperature = \cf5 \strokec5 0\cf4 \strokec4 ;\cb1 \
+\cb3   byte humidity = \cf5 \strokec5 0\cf4 \strokec4 ;\cb1 \
+\cb3   \cf7 \strokec7 int\cf4 \strokec4  err = SimpleDHTErrSuccess;\cb1 \
+\cb3   \cf2 \strokec2 if\cf4 \strokec4  ((err = \cf6 \strokec6 dht11\cf4 \strokec4 .\cf6 \strokec6 read\cf4 \strokec4 (&temperature, &humidity, \cf5 \strokec5 NULL\cf4 \strokec4 )) != SimpleDHTErrSuccess) \{\cb1 \
+\cb3     \cf6 \strokec6 delay\cf4 \strokec4 (\cf5 \strokec5 100\cf4 \strokec4 );\cb1 \
+\cb3     \cf2 \strokec2 return\cf4 \strokec4 ;\cb1 \
+\cb3   \}\cb1 \
+\cb3         \cf7 \strokec7 float\cf4 \strokec4   hu = ((\cf7 \strokec7 int\cf4 \strokec4 )humidity);\cb1 \
+\cb3           \cf6 \strokec6 dtostrf\cf4 \strokec4 (hu, \cf5 \strokec5 3\cf4 \strokec4 , \cf5 \strokec5 0\cf4 \strokec4 , szMesg);\cb1 \
+\cb3           \cf6 \strokec6 strcat\cf4 \strokec4 (szMesg, \cf5 \strokec5 " %RH"\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\cf8 \cb3 \strokec8 /* H\'e0m \uc0\u273 \u7885 c nhi\u7879 t \u273 \u7897  t\u7915  c\u7843 m bi\u7871 n DHT11 v\'e0 \u273 \u7883 nh d\u7841 ng th\'e0nh chu\u7895 i. */\cf4 \cb1 \strokec4 \
+\cf7 \cb3 \strokec7 void\cf4 \strokec4  \cf6 \strokec6 getTemperatur\cf4 \strokec4 (\cf7 \strokec7 char\cf4 \strokec4  \cf7 \strokec7 *\cf4 \strokec4 psz)\cb1 \
+\cb3 \{\cb1 \
+\cb3   byte temperature = \cf5 \strokec5 0\cf4 \strokec4 ;\cb1 \
+\cb3   byte humidity = \cf5 \strokec5 0\cf4 \strokec4 ;\cb1 \
+\cb3   \cf7 \strokec7 int\cf4 \strokec4  err = SimpleDHTErrSuccess;\cb1 \
+\cb3   \cf2 \strokec2 if\cf4 \strokec4  ((err = \cf6 \strokec6 dht11\cf4 \strokec4 .\cf6 \strokec6 read\cf4 \strokec4 (&temperature, &humidity, \cf5 \strokec5 NULL\cf4 \strokec4 )) != SimpleDHTErrSuccess) \{\cb1 \
+\cb3     \cf6 \strokec6 delay\cf4 \strokec4 (\cf5 \strokec5 100\cf4 \strokec4 );\cb1 \
+\cb3     \cf2 \strokec2 return\cf4 \strokec4 ;\cb1 \
+\cb3   \}\cb1 \
+\cb3         \cf7 \strokec7 float\cf4 \strokec4  t = ((\cf7 \strokec7 int\cf4 \strokec4 )temperature);\cb1 \
+\cb3           \cf6 \strokec6 dtostrf\cf4 \strokec4 (t, \cf5 \strokec5 3\cf4 \strokec4 , \cf5 \strokec5 0\cf4 \strokec4 , szMesg);\cb1 \
+\cb3           \cf6 \strokec6 strcat\cf4 \strokec4 (szMesg, \cf5 \strokec5 " $"\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+\cf7 \cb3 \strokec7 void\cf4 \strokec4  \cf6 \strokec6 setup\cf4 \strokec4 ()\cb1 \
+\cb3 \{\cb1 \
+\cb3   \cf6 \strokec6 Serial\cf4 \strokec4 .\cf6 \strokec6 begin\cf4 \strokec4 (\cf5 \strokec5 115200\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 delay\cf4 \strokec4 (\cf5 \strokec5 10\cf4 \strokec4 );\cb1 \
+\
+\cb3   \cf6 \strokec6 WiFi\cf4 \strokec4 .\cf6 \strokec6 begin\cf4 \strokec4 (ssid, password);\cb1 \
+\cb3   \cf2 \strokec2 while\cf4 \strokec4  (\cf6 \strokec6 WiFi\cf4 \strokec4 .\cf6 \strokec6 status\cf4 \strokec4 () != WL_CONNECTED)\cb1 \
+\cb3   \{\cb1 \
+\cb3     \cf6 \strokec6 delay\cf4 \strokec4 (\cf5 \strokec5 500\cf4 \strokec4 );\cb1 \
+\cb3     \cf6 \strokec6 Serial\cf4 \strokec4 .\cf6 \strokec6 print\cf4 \strokec4 (\cf5 \strokec5 "."\cf4 \strokec4 );\cb1 \
+\cb3   \}\cb1 \
+\cb3   \cf6 \strokec6 delay\cf4 \strokec4 (\cf5 \strokec5 2000\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 getTimentp\cf4 \strokec4 ();\cb1 \
+\
+\cb3   \cf6 \strokec6 Serial\cf4 \strokec4 .\cf6 \strokec6 println\cf4 \strokec4 (\cf5 \strokec5 ""\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 Serial\cf4 \strokec4 .\cf6 \strokec6 println\cf4 \strokec4 (\cf5 \strokec5 "WiFi connected"\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 Serial\cf4 \strokec4 .\cf6 \strokec6 println\cf4 \strokec4 (\cf5 \strokec5 "IP address: "\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 Serial\cf4 \strokec4 .\cf6 \strokec6 println\cf4 \strokec4 (\cf6 \strokec6 WiFi\cf4 \strokec4 .\cf6 \strokec6 localIP\cf4 \strokec4 ());\cb1 \
+\cb3   \cf6 \strokec6 delay\cf4 \strokec4 (\cf5 \strokec5 3000\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 getTimentp\cf4 \strokec4 ();\cb1 \
+\
+\cb3   \cf6 \strokec6 myDisplay\cf4 \strokec4 .\cf6 \strokec6 begin\cf4 \strokec4 ();\cb1 \
+\cb3   \cf6 \strokec6 myDisplay\cf4 \strokec4 .\cf6 \strokec6 displayText\cf4 \strokec4 (\cf5 \strokec5 "Ready to connect"\cf4 \strokec4 , PA_CENTER, \cf5 \strokec5 50\cf4 \strokec4 , \cf5 \strokec5 0\cf4 \strokec4 , PA_SCROLL_LEFT, PA_SCROLL_LEFT);\cb1 \
+\
+\cb3   \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 begin\cf4 \strokec4 (\cf5 \strokec5 3\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 setInvert\cf4 \strokec4 (\cf5 \strokec5 false\cf4 \strokec4 );\cb1 \
+\
+\cb3   \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 setZone\cf4 \strokec4 (\cf5 \strokec5 0\cf4 \strokec4 , \cf5 \strokec5 0\cf4 \strokec4 , \cf5 \strokec5 1\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 setZone\cf4 \strokec4 (\cf5 \strokec5 1\cf4 \strokec4 , \cf5 \strokec5 2\cf4 \strokec4 , \cf5 \strokec5 3\cf4 \strokec4 );\cb1 \
+\cb3   \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 setFont\cf4 \strokec4 (\cf5 \strokec5 1\cf4 \strokec4 , numeric7Seg);\cb1 \
+\cb3   \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 setFont\cf4 \strokec4 (\cf5 \strokec5 2\cf4 \strokec4 , numeric7Se);\cb1 \
+\cb3   \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 displayZoneText\cf4 \strokec4 (\cf5 \strokec5 1\cf4 \strokec4 , szTime, PA_CENTER, SPEED_TIME, \cf5 \strokec5 0\cf4 \strokec4 , PA_PRINT, PA_NO_EFFECT);\cb1 \
+\cb3   \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 displayZoneText\cf4 \strokec4 (\cf5 \strokec5 0\cf4 \strokec4 , szMesg, PA_CENTER, SPEED_TIME, \cf5 \strokec5 0\cf4 \strokec4 , PA_PRINT, PA_SCROLL_LEFT);\cb1 \
+\
+\cb3   \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 addChar\cf4 \strokec4 ('$', degC);\cb1 \
+\cb3   \cf6 \strokec6 getDate\cf4 \strokec4 (szMesg);\cb1 \
+\cb3   \cf6 \strokec6 getTime\cf4 \strokec4 (szTime);\cb1 \
+\cb3 \}\cb1 \
+\
+\cf7 \cb3 \strokec7 void\cf4 \strokec4  \cf6 \strokec6 loop\cf4 \strokec4 ()\cb1 \
+\cb3 \{\cb1 \
+\cb3   \cf7 \strokec7 static\cf4 \strokec4  \cf7 \strokec7 uint32_t\cf4 \strokec4  lastTime = \cf5 \strokec5 0\cf4 \strokec4 ;\cb1 \
+\cb3   \cf7 \strokec7 static\cf4 \strokec4  \cf7 \strokec7 uint8_t\cf4 \strokec4  display = \cf5 \strokec5 0\cf4 \strokec4 ;\cb1 \
+\cb3   \cf7 \strokec7 static\cf4 \strokec4  \cf7 \strokec7 bool\cf4 \strokec4  flasher = \cf5 \strokec5 false\cf4 \strokec4 ;\cb1 \
+\
+\cb3   \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 displayAnimate\cf4 \strokec4 ();\cb1 \
+\
+\cb3   \cf2 \strokec2 if\cf4 \strokec4  (\cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 getZoneStatus\cf4 \strokec4 (\cf5 \strokec5 0\cf4 \strokec4 ))\cb1 \
+\cb3   \{\cb1 \
+\cb3     \cf2 \strokec2 switch\cf4 \strokec4  (display)\cb1 \
+\cb3     \{\cb1 \
+\cb3     \cf2 \strokec2 case\cf4 \strokec4  \cf5 \strokec5 0\cf4 \strokec4 :\cb1 \
+\cb3       \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 setTextEffect\cf4 \strokec4 (\cf5 \strokec5 0\cf4 \strokec4 , PA_SCROLL_LEFT, PA_SCROLL_LEFT);\cb1 \
+\cb3       display++;\cb1 \
+\cb3       \cf6 \strokec6 dow2str\cf4 \strokec4 (dow, szMesg, MAX_MESG);\cb1 \
+\cb3       \cf2 \strokec2 break\cf4 \strokec4 ;\cb1 \
+\
+\cb3     \cf2 \strokec2 case\cf4 \strokec4  \cf5 \strokec5 1\cf4 \strokec4 :\cb1 \
+\cb3       \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 setTextEffect\cf4 \strokec4 (\cf5 \strokec5 0\cf4 \strokec4 , PA_SCROLL_LEFT, PA_SCROLL_LEFT);\cb1 \
+\cb3       display++;\cb1 \
+\cb3       \cf6 \strokec6 getDate\cf4 \strokec4 (szMesg);\cb1 \
+\cb3       \cf2 \strokec2 break\cf4 \strokec4 ;\cb1 \
+\
+\cb3     \cf2 \strokec2 case\cf4 \strokec4  \cf5 \strokec5 2\cf4 \strokec4 :\cb1 \
+\cb3       \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 setTextEffect\cf4 \strokec4 (\cf5 \strokec5 0\cf4 \strokec4 , PA_SCROLL_LEFT, PA_SCROLL_LEFT);\cb1 \
+\cb3       display++;\cb1 \
+\cb3       \cf6 \strokec6 getTemperatur\cf4 \strokec4 (szMesg);\cb1 \
+\cb3       \cf2 \strokec2 break\cf4 \strokec4 ;\cb1 \
+\
+\cb3     \cf2 \strokec2 default\cf4 \strokec4 :\cb1 \
+\cb3       \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 setTextEffect\cf4 \strokec4 (\cf5 \strokec5 0\cf4 \strokec4 , PA_SCROLL_LEFT, PA_SCROLL_LEFT);\cb1 \
+\cb3       display = \cf5 \strokec5 0\cf4 \strokec4 ;\cb1 \
+\cb3       \cf6 \strokec6 getHumidit\cf4 \strokec4 (szMesg);\cb1 \
+\cb3       \cf2 \strokec2 break\cf4 \strokec4 ;\cb1 \
+\cb3     \}\cb1 \
+\
+\cb3     \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 displayReset\cf4 \strokec4 (\cf5 \strokec5 0\cf4 \strokec4 );\cb1 \
+\cb3   \}\cb1 \
+\
+\cb3   \cf2 \strokec2 if\cf4 \strokec4  (\cf6 \strokec6 millis\cf4 \strokec4 () - lastTime >= \cf5 \strokec5 1000\cf4 \strokec4 )\cb1 \
+\cb3   \{\cb1 \
+\cb3     lastTime = \cf6 \strokec6 millis\cf4 \strokec4 ();\cb1 \
+\cb3     \cf6 \strokec6 getTime\cf4 \strokec4 (szTime, flasher);\cb1 \
+\cb3     flasher = !flasher;\cb1 \
+\
+\cb3     \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 displayReset\cf4 \strokec4 (\cf5 \strokec5 1\cf4 \strokec4 );\cb1 \
+\cb3     \cf6 \strokec6 P\cf4 \strokec4 .\cf6 \strokec6 displayReset\cf4 \strokec4 (\cf5 \strokec5 2\cf4 \strokec4 );\cb1 \
+\cb3   \}\cb1 \
+\
+\cb3   \cf2 \strokec2 if\cf4 \strokec4  (stringComplete)\cb1 \
+\cb3   \{\cb1 \
+\cb3     stringComplete = \cf5 \strokec5 false\cf4 \strokec4 ;\cb1 \
+\cb3     \cf6 \strokec6 getCommand\cf4 \strokec4 ();\cb1 \
+\cb3     \cf2 \strokec2 if\cf4 \strokec4  (\cf6 \strokec6 commandString\cf4 \strokec4 .\cf6 \strokec6 equals\cf4 \strokec4 (\cf5 \strokec5 "1"\cf4 \strokec4 ))\cb1 \
+\cb3     \{\cb1 \
+\cb3       \cf6 \strokec6 myDisplay\cf4 \strokec4 .\cf6 \strokec6 displayReset\cf4 \strokec4 ();\cb1 \
+\cb3       \cf6 \strokec6 myDisplay\cf4 \strokec4 .\cf6 \strokec6 displayText\cf4 \strokec4 (\cf5 \strokec5 "Bat dau"\cf4 \strokec4 , PA_CENTER, \cf5 \strokec5 50\cf4 \strokec4 , \cf5 \strokec5 0\cf4 \strokec4 , PA_SCROLL_LEFT, PA_SCROLL_LEFT);\cb1 \
+\cb3       inputString = \cf5 \strokec5 ""\cf4 \strokec4 ;\cb1 \
+\cb3     \}\cb1 \
+\cb3     \cf2 \strokec2 else\cf4 \strokec4  \cf2 \strokec2 if\cf4 \strokec4  (\cf6 \strokec6 commandString\cf4 \strokec4 .\cf6 \strokec6 equals\cf4 \strokec4 (\cf5 \strokec5 "0"\cf4 \strokec4 ))\cb1 \
+\cb3     \{\cb1 \
+\cb3       \cf6 \strokec6 myDisplay\cf4 \strokec4 .\cf6 \strokec6 displayReset\cf4 \strokec4 ();\cb1 \
+\cb3       \cf6 \strokec6 myDisplay\cf4 \strokec4 .\cf6 \strokec6 displayText\cf4 \strokec4 (\cf5 \strokec5 "Ket thuc"\cf4 \strokec4 , PA_CENTER, \cf5 \strokec5 50\cf4 \strokec4 , \cf5 \strokec5 0\cf4 \strokec4 , PA_SCROLL_LEFT, PA_SCROLL_LEFT);\cb1 \
+\cb3       inputString = \cf5 \strokec5 ""\cf4 \strokec4 ;\cb1 \
+\cb3     \}\cb1 \
+\cb3     \cf2 \strokec2 else\cf4 \strokec4  \cf2 \strokec2 if\cf4 \strokec4  (\cf6 \strokec6 commandString\cf4 \strokec4 .\cf6 \strokec6 equals\cf4 \strokec4 (\cf5 \strokec5 "2"\cf4 \strokec4 ))\cb1 \
+\cb3     \{\cb1 \
+\cb3       \cf6 \strokec6 myDisplay\cf4 \strokec4 .\cf6 \strokec6 displayReset\cf4 \strokec4 ();\cb1 \
+\cb3       \cf6 \strokec6 myDisplay\cf4 \strokec4 .\cf6 \strokec6 displayText\cf4 \strokec4 (\cf6 \strokec6 text\cf4 \strokec4 .\cf6 \strokec6 c_str\cf4 \strokec4 (), PA_CENTER, \cf5 \strokec5 50\cf4 \strokec4 , \cf5 \strokec5 0\cf4 \strokec4 , PA_SCROLL_LEFT, PA_SCROLL_LEFT);\cb1 \
+\cb3       inputString = \cf5 \strokec5 ""\cf4 \strokec4 ;\cb1 \
+\cb3     \}\cb1 \
+\cb3     \cf2 \strokec2 else\cf4 \strokec4  \cf2 \strokec2 if\cf4 \strokec4  (\cf6 \strokec6 commandString\cf4 \strokec4 .\cf6 \strokec6 equals\cf4 \strokec4 (\cf5 \strokec5 "3"\cf4 \strokec4 ))\cb1 \
+\cb3     \{\cb1 \
+\cb3       inputString = \cf5 \strokec5 ""\cf4 \strokec4 ;\cb1 \
+\cb3     \}\cb1 \
+\cb3   \}\cb1 \
+\cb3 \}\cb1 \
+\
+\cf7 \cb3 \strokec7 void\cf4 \strokec4  \cf6 \strokec6 getCommand\cf4 \strokec4 ()\cb1 \
+\cb3 \{\cb1 \
+\cb3   \cf2 \strokec2 if\cf4 \strokec4  (\cf6 \strokec6 inputString\cf4 \strokec4 .\cf6 \strokec6 length\cf4 \strokec4 () > \cf5 \strokec5 0\cf4 \strokec4 )\cb1 \
+\cb3   \{\cb1 \
+\cb3     commandString = \cf6 \strokec6 inputString\cf4 \strokec4 .\cf6 \strokec6 substring\cf4 \strokec4 (\cf5 \strokec5 1\cf4 \strokec4 , \cf5 \strokec5 2\cf4 \strokec4 );\cb1 \
+\cb3     text = \cf6 \strokec6 inputString\cf4 \strokec4 .\cf6 \strokec6 substring\cf4 \strokec4 (\cf5 \strokec5 3\cf4 \strokec4 , \cf6 \strokec6 inputString\cf4 \strokec4 .\cf6 \strokec6 length\cf4 \strokec4 () - \cf5 \strokec5 1\cf4 \strokec4 );\cb1 \
+\cb3   \}\cb1 \
+\cb3 \}\cb1 \
+\
+\cb3 String \cf6 \strokec6 getTextToPrint\cf4 \strokec4 ()\cb1 \
+\cb3 \{\cb1 \
+\cb3   \cf2 \strokec2 if\cf4 \strokec4  (\cf6 \strokec6 inputString\cf4 \strokec4 .\cf6 \strokec6 length\cf4 \strokec4 () > \cf5 \strokec5 0\cf4 \strokec4 )\cb1 \
+\cb3   \{\cb1 \
+\cb3     \cf2 \strokec2 return\cf4 \strokec4  \cf6 \strokec6 inputString\cf4 \strokec4 .\cf6 \strokec6 substring\cf4 \strokec4 (\cf5 \strokec5 1\cf4 \strokec4 , \cf5 \strokec5 3\cf4 \strokec4 );\cb1 \
+\cb3   \}\cb1 \
+\cb3   \cf2 \strokec2 return\cf4 \strokec4  \cf5 \strokec5 ""\cf4 \strokec4 ;\cb1 \
+\cb3 \}\cb1 \
+\
+\cf7 \cb3 \strokec7 void\cf4 \strokec4  \cf6 \strokec6 serialEvent\cf4 \strokec4 ()\cb1 \
+\cb3 \{\cb1 \
+\cb3   \cf2 \strokec2 while\cf4 \strokec4  (\cf6 \strokec6 Serial\cf4 \strokec4 .\cf6 \strokec6 available\cf4 \strokec4 ())\cb1 \
+\cb3   \{\cb1 \
+\cb3     \cf7 \strokec7 char\cf4 \strokec4  inChar = (\cf7 \strokec7 char\cf4 \strokec4 )\cf6 \strokec6 Serial\cf4 \strokec4 .\cf6 \strokec6 read\cf4 \strokec4 ();\cb1 \
+\cb3     inputString += inChar;\cb1 \
+\cb3     \cf2 \strokec2 if\cf4 \strokec4  (inChar == '\cf5 \strokec5 \\n\cf4 \strokec4 ')\cb1 \
+\cb3     \{\cb1 \
+\cb3       stringComplete = \cf5 \strokec5 true\cf4 \strokec4 ;\cb1 \
+\cb3     \}\cb1 \
+\cb3   \}\cb1 \
+\cb3 \}\cb1 \
+\
+\cf7 \cb3 \strokec7 void\cf4 \strokec4  \cf6 \strokec6 getTimentp\cf4 \strokec4 ()\cb1 \
+\cb3 \{\cb1 \
+\cb3   \cf6 \strokec6 configTime\cf4 \strokec4 (timezone, dst, \cf5 \strokec5 "pool.ntp.org"\cf4 \strokec4 , \cf5 \strokec5 "time.nist.gov"\cf4 \strokec4 );\cb1 \
+\
+\cb3   \cf2 \strokec2 while\cf4 \strokec4  (!\cf6 \strokec6 time\cf4 \strokec4 (\cf5 \strokec5 nullptr\cf4 \strokec4 ))\cb1 \
+\cb3   \{\cb1 \
+\cb3     \cf6 \strokec6 delay\cf4 \strokec4 (\cf5 \strokec5 500\cf4 \strokec4 );\cb1 \
+\cb3     \cf6 \strokec6 Serial\cf4 \strokec4 .\cf6 \strokec6 print\cf4 \strokec4 (\cf5 \strokec5 "."\cf4 \strokec4 );\cb1 \
+\cb3   \}\cb1 \
+\cb3   \cf6 \strokec6 Serial\cf4 \strokec4 .\cf6 \strokec6 print\cf4 \strokec4 (\cf5 \strokec5 "Time Update"\cf4 \strokec4 );\cb1 \
+\cb3 \}\cb1 \
+\
+}
